@@ -91,3 +91,20 @@ hl.on("window.open", function(w)
         end
     end)
 end)
+
+hl.on("window.title", function(window)
+  if window.class ~= "splayer" then
+    return
+  end
+
+  if window.title ~= "SPlayer - 桌面歌词" then
+    return
+  end
+
+  if not window.floating then
+    hl.dispatch(hl.dsp.window.float({
+      action = "set",
+      window = window,
+    }))
+  end
+end)
