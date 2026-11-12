@@ -3,54 +3,45 @@
 set -euo pipefail
 
 target_sink() {
-    local sink
+    # Keep the whole script on pactl's ID namespace. The sink index returned by
+    # pactl is not the PipeWire node ID expected by wpctl.
+    pactl -f json list sink-inputs 2>/dev/null |
+        jq -r '[.[] | select(.corked == false and .sink != null) | .sink] | last // empty'
+}
 
-    sink="$(
-        pactl list sink-inputs 2>/dev/null | awk '
-            /^Sink Input #/ {
-                sink = ""
-                corked = "yes"
-            }
-            /^[[:space:]]*Sink:/ {
-                sink = $2
-            }
-            /^[[:space:]]*Corked:/ {
-                corked = $2
-            }
-            /^$/ {
-                if (sink != "" && corked == "no") {
-                    chosen = sink
-                }
-            }
-            END {
-                if (sink != "" && corked == "no") {
-                    chosen = sink
-                }
-                if (chosen != "") {
-                    print chosen
-                }
-            }
-        '
-    )"
+get_volume() {
+    local sink="$1"
+    pactl -f json get-sink-volume "$sink" |
+        jq -r '[.volume[].value_percent | rtrimstr("%") | tonumber] | max // 0'
+}
 
-    if [[ -n "$sink" ]]; then
-        printf '%s\n' "$sink"
-    else
-        printf '%s\n' '@DEFAULT_AUDIO_SINK@'
-    fi
+is_muted() {
+    local sink="$1"
+    pactl -f json get-sink-mute "$sink" | jq -r '.mute // false'
 }
 
 sink="$(target_sink)"
+sink="${sink:-@DEFAULT_SINK@}"
 
 case "${1:-}" in
     up)
-        wpctl set-volume -l 1 "$sink" 5%+
+        volume="$(get_volume "$sink")"
+        if (( volume >= 95 )); then
+            pactl set-sink-volume "$sink" 100%
+        else
+            pactl set-sink-volume "$sink" +5%
+        fi
         ;;
     down)
-        wpctl set-volume "$sink" 5%-
+        volume="$(get_volume "$sink")"
+        if (( volume <= 5 )); then
+            pactl set-sink-volume "$sink" 0%
+        else
+            pactl set-sink-volume "$sink" -5%
+        fi
         ;;
     mute)
-        wpctl set-mute "$sink" toggle
+        pactl set-sink-mute "$sink" toggle
         ;;
     *)
         echo "usage: volume-notify {up|down|mute}" >&2
@@ -58,8 +49,7 @@ case "${1:-}" in
         ;;
 esac
 
-volume_line="$(wpctl get-volume "$sink")"
-volume="$(awk '{ printf "%d", ($2 * 100) + 0.5 }' <<<"$volume_line")"
+volume="$(get_volume "$sink")"
 
 if (( volume < 0 )); then
     volume=0
@@ -67,7 +57,7 @@ elif (( volume > 100 )); then
     volume=100
 fi
 
-if grep -q '\[MUTED\]' <<<"$volume_line"; then
+if [[ "$(is_muted "$sink")" == true ]]; then
     notify-send -a volume -r 91190 -u low -t 1200 \
         -h int:value:0 \
         -h string:x-canonical-private-synchronous:volume \
