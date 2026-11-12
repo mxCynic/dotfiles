@@ -67,7 +67,7 @@ hl.window_rule({ match = { tag = "opacity" }, opacity = "0.8" })             -- 
 
 hl.window_rule({ match = { class = "splayer" }, workspace = "10", no_initial_focus = true })
 hl.window_rule({ match = { class = "clash-verge" }, workspace = "9", no_initial_focus = true })
-hl.window_rule({ match = { class = "cs2", focus = true }, immediate = true, confine_pointer = true })
+-- hl.window_rule({ match = { class = "cs2", focus = true }, immediate = true, confine_pointer = true })
 
 hl.window_rule({ match = { title = "SPlayer - 桌面歌词" }, float = true, no_blur = true })
 hl.window_rule({ match = { title = "反恐精英：全球攻势" }, fullscreen = true, persistent_size = true })

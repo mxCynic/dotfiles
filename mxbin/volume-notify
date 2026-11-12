@@ -15,11 +15,6 @@ get_volume() {
         jq -r '[.volume[].value_percent | rtrimstr("%") | tonumber] | max // 0'
 }
 
-is_muted() {
-    local sink="$1"
-    pactl -f json get-sink-mute "$sink" | jq -r '.mute // false'
-}
-
 sink="$(target_sink)"
 sink="${sink:-@DEFAULT_SINK@}"
 
@@ -48,23 +43,3 @@ case "${1:-}" in
         exit 2
         ;;
 esac
-
-volume="$(get_volume "$sink")"
-
-if (( volume < 0 )); then
-    volume=0
-elif (( volume > 100 )); then
-    volume=100
-fi
-
-if [[ "$(is_muted "$sink")" == true ]]; then
-    notify-send -a volume -r 91190 -u low -t 1200 \
-        -h int:value:0 \
-        -h string:x-canonical-private-synchronous:volume \
-        "Volume" "Muted"
-else
-    notify-send -a volume -r 91190 -u low -t 1200 \
-        -h int:value:"$volume" \
-        -h string:x-canonical-private-synchronous:volume \
-        "Volume" "${volume}%"
-fi
