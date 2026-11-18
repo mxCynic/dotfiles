@@ -18,6 +18,8 @@ hl.config({
     follow_mouse = 1,
     left_handed = false,
     scroll_factor = 1.0,
+    repeat_rate = 25,
+    repeat_delay = 300,
 
     sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 

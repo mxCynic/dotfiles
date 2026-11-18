@@ -7,6 +7,13 @@ local rofiMenu = "pkill rofi || rofi -show drun"
 local fuzzelMenu = "pkill fuzzel || fuzzel"
 local mainMod = "SUPER + " -- Sets "Windows" key as main modifier
 local mxbin = "/home/mx/.mxbin/"
+local mouse = "/home/mx/.mxbin/hypr-mouse"
+local drag = "/home/mx/.mxbin/hypr-drag"
+local hyprwarp = "/home/mx/.mxbin/hyprwarp-launch"
+
+local function mouse_action(action)
+  return hl.dsp.exec_cmd(mouse .. " " .. string.format("%q", action))
+end
 
 -- StyLua: 本文件整体禁用手工排版以外的格式化，见文末 ignore end。
 
@@ -110,6 +117,51 @@ hl.bind(mainMod .. "I", hl.dsp.exec_cmd(mxbin .. "clipimg"), { description = "�
 hl.bind(mainMod .. "P", hl.dsp.exec_cmd("skwd-wall-v2"), { description = "打开壁纸选择器" })
 hl.bind("CTRL + code:47", hl.dsp.exec_cmd(cliphist_fuzzel), { description = "打开剪贴板历史" })
 hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd(mxbin .. "obs-toggle"), { description = "切换 OBS 录制" })
+
+-- Keyboard-driven pointer: hyprwarp selects a screen position, dotool emits mouse events.
+hl.bind(mainMod .. "semicolon", hl.dsp.exec_cmd(hyprwarp), { release = true, description = "打开 Hyprwarp 鼠标定位" })
+hl.define_submap("cursor", function()
+  for i = 1, 10 do
+    local key = i % 10 -- 10 maps to key 0
+    hl.bind(mainMod .. "" .. key, hl.dsp.focus({ workspace = i }), { description = ("切换到工作区 %d"):format(i) })
+    hl.bind(mainMod .. "SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = ("当前窗口移至工作区 %d"):format(i) })
+  end
+  hl.bind("H", mouse_action("mousemove -30 0"), { repeating = true, description = "鼠标向左移动" })
+  hl.bind("J", mouse_action("mousemove 0 30"), { repeating = true, description = "鼠标向下移动" })
+  hl.bind("K", mouse_action("mousemove 0 -30"), { repeating = true, description = "鼠标向上移动" })
+  hl.bind("L", mouse_action("mousemove 30 0"), { repeating = true, description = "鼠标向右移动" })
+  hl.bind("SHIFT + H", mouse_action("mousemove -10 0"), { repeating = true, description = "鼠标向左微调" })
+  hl.bind("SHIFT + J", mouse_action("mousemove 0 10"), { repeating = true, description = "鼠标向下微调" })
+  hl.bind("SHIFT + K", mouse_action("mousemove 0 -10"), { repeating = true, description = "鼠标向上微调" })
+  hl.bind("SHIFT + L", mouse_action("mousemove 10 0"), { repeating = true, description = "鼠标向右微调" })
+
+  hl.bind("ALT + H", hl.dsp.exec_cmd(drag .. " start; " .. mouse .. " 'mousemove -30 0'"), { repeating = true, description = "按住左键向左拖动" })
+  hl.bind("ALT + J", hl.dsp.exec_cmd(drag .. " start; " .. mouse .. " 'mousemove 0 30'"), { repeating = true, description = "按住左键向下拖动" })
+  hl.bind("ALT + K", hl.dsp.exec_cmd(drag .. " start; " .. mouse .. " 'mousemove 0 -30'"), { repeating = true, description = "按住左键向上拖动" })
+  hl.bind("ALT + L", hl.dsp.exec_cmd(drag .. " start; " .. mouse .. " 'mousemove 30 0'"), { repeating = true, description = "按住左键向右拖动" })
+  hl.bind("ALT + H", hl.dsp.exec_cmd(drag .. " stop"), { release = true, description = "结束向左拖动" })
+  hl.bind("ALT + J", hl.dsp.exec_cmd(drag .. " stop"), { release = true, description = "结束向下拖动" })
+  hl.bind("ALT + K", hl.dsp.exec_cmd(drag .. " stop"), { release = true, description = "结束向上拖动" })
+  hl.bind("ALT + L", hl.dsp.exec_cmd(drag .. " stop"), { release = true, description = "结束向右拖动" })
+
+  hl.bind("U", mouse_action("buttondown left"), { description = "鼠标左键按下" })
+  hl.bind("U", mouse_action("buttonup left"), { release = true, description = "鼠标左键释放" })
+  hl.bind("I", mouse_action("click middle"), { description = "鼠标中键" })
+  hl.bind("O", mouse_action("click right"), { description = "鼠标右键" })
+  hl.bind("V", mouse_action("buttondown left"), { description = "按住鼠标左键" })
+  hl.bind("bracketleft", mouse_action("wheel 8"), { description = "鼠标滚轮向上" })
+  hl.bind("bracketright", mouse_action("wheel -8"), { description = "鼠标滚轮向下" })
+
+  local leaveCursorMode = table.concat({
+    drag .. " reset",
+    mouse .. " 'buttonup left'",
+    "hyprctl eval 'hl.config({ cursor = { inactive_timeout = 3, hide_on_key_press = true }})'",
+    "hyprctl dispatch 'hl.dsp.submap(\"reset\")'",
+    "hyprctl dismissnotify",
+  }, "; ")
+  hl.bind(mainMod .. "Q", hl.dsp.exec_cmd(leaveCursorMode), { description = "退出鼠标模式" })
+  hl.bind(mainMod .. "semicolon", hl.dsp.exec_cmd(leaveCursorMode .. "; " .. hyprwarp), { release = true, description = "重新打开 Hyprwarp 鼠标定位" })
+end)
 
 -- Resize mode: SUPER+R toggles the submap; HJKL adjusts the active window.
 hl.bind(mainMod .. "R", hl.dsp.submap("resize"), { description = "进入窗口调整模式" })

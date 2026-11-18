@@ -32,6 +32,7 @@ def deploy_dotfiles():
     DOTFILE_DIR = op.expanduser("~/.dotfiles")
     MAPPING = {
         "hypr": op.expanduser("~/.config/hypr"),
+        "hyprwarp": op.expanduser("~/.config/hyprwarp"),
         "flameshot": op.expanduser("~/.config/flameshot"),
         "fuzzel": op.expanduser("~/.config/fuzzel"),
         "nvim": op.expanduser("~/.config/nvim"),

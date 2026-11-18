@@ -1,0 +1,8 @@
+# hyprwarp config
+hint_bgcolor=#ff555560
+hint_fgcolor=#ffffffff
+hint_size=18
+hint_radius=25
+hint_chars=asdfghjklqwertzxv
+on_select_cmd=/home/mx/.mxbin/hyprwarp-select {global_x} {global_y} {x} {y}
+on_exit_cmd=hyprctl notify 2 3600000 "rgb(ff0000)" "ON MOUSE MODE"; hyprctl eval 'hl.config({ cursor = { inactive_timeout = 0, hide_on_key_press = false }})'; hyprctl dispatch 'hl.dsp.submap("cursor")'

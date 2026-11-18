@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+active_class=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')
+[ "$active_class" = "gamescope" ] || exit 1
+
+game_pid=$(pgrep -n -f 'YuanShen\.exe|GenshinImpact\.exe|Genshin Impact\.exe' || true)
+[ -n "$game_pid" ] || exit 1
+
+display=$(tr '\0' '\n' <"/proc/$game_pid/environ" 2>/dev/null | sed -n 's/^DISPLAY=//p' | head -1)
+[ -n "$display" ] || exit 1
+
+printf '%s\n' "$display"

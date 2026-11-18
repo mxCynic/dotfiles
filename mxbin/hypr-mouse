@@ -1,0 +1,108 @@
+#!/bin/sh
+
+set -eu
+
+action=$*
+[ -n "$action" ] || exit 2
+dotoolc=/home/mx/.local/bin/dotoolc
+wdotool=/home/mx/.local/bin/wdotool
+
+# gamescope owns a nested X server; inject there when a supported game has focus.
+if display=$(/home/mx/.mxbin/game-display 2>/dev/null); then
+  set -- $action
+  case "$1" in
+    click)
+      case "$2" in
+        left) button=1 ;;
+        middle) button=2 ;;
+        right) button=3 ;;
+        *) exit 2 ;;
+      esac
+      exec env DISPLAY="$display" xdotool click "$button"
+      ;;
+    buttondown)
+      case "$2" in
+        left) button=1 ;;
+        middle) button=2 ;;
+        right) button=3 ;;
+        *) exit 2 ;;
+      esac
+      exec env DISPLAY="$display" xdotool mousedown "$button"
+      ;;
+    buttonup)
+      case "$2" in
+        left) button=1 ;;
+        middle) button=2 ;;
+        right) button=3 ;;
+        *) exit 2 ;;
+      esac
+      exec env DISPLAY="$display" xdotool mouseup "$button"
+      ;;
+    mousemove)
+      exec env DISPLAY="$display" xdotool mousemove_relative -- "$2" "$3"
+      ;;
+    wheel)
+      if [ "$2" -ge 0 ]; then
+        button=4
+      else
+        button=5
+      fi
+      count=$2
+      [ "$count" -ge 0 ] || count=$((-count))
+      exec env DISPLAY="$display" xdotool click --repeat "$count" "$button"
+      ;;
+    *)
+      exit 2
+      ;;
+  esac
+fi
+
+# Prefer the persistent dotool daemon when its FIFO is available.
+if [ -p /tmp/dotool-pipe ] && printf '%s\n' "$action" | "$dotoolc" 2>/dev/null; then
+  exit 0
+fi
+
+# Hyprland exposes the wlr virtual-pointer protocol, which needs no uinput access.
+set -- $action
+case "$1" in
+  click)
+    case "$2" in
+      left) button=1 ;;
+      middle) button=2 ;;
+      right) button=3 ;;
+      *) exit 2 ;;
+    esac
+    exec "$wdotool" click "$button" >/dev/null 2>&1
+    ;;
+  buttondown)
+    case "$2" in
+      left) button=1 ;;
+      middle) button=2 ;;
+      right) button=3 ;;
+      *) exit 2 ;;
+    esac
+    exec "$wdotool" mousedown "$button" >/dev/null 2>&1
+    ;;
+  buttonup)
+    case "$2" in
+      left) button=1 ;;
+      middle) button=2 ;;
+      right) button=3 ;;
+      *) exit 2 ;;
+    esac
+    exec "$wdotool" mouseup "$button" >/dev/null 2>&1
+    ;;
+  mousemove)
+    exec "$wdotool" mousemove --relative "$2" "$3" >/dev/null 2>&1
+    ;;
+  wheel)
+    scroll=$((-$2))
+    exec "$wdotool" scroll 0 "$scroll" >/dev/null 2>&1
+    ;;
+  hwheel)
+    exec "$wdotool" scroll "$2" 0 >/dev/null 2>&1
+    ;;
+  *)
+    exit 2
+    ;;
+esac

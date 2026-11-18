@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+global_x=${1:?missing global x}
+global_y=${2:?missing global y}
+game_x=${3:?missing game x}
+game_y=${4:?missing game y}
+
+hyprctl dispatch "hl.dsp.cursor.move({ x = $global_x, y = $global_y })" >/dev/null
+
+if display=$(/home/mx/.mxbin/game-display 2>/dev/null); then
+  DISPLAY=$display xdotool mousemove "$game_x" "$game_y"
+fi

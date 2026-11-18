@@ -1,0 +1,32 @@
+#!/bin/sh
+
+set -eu
+
+mouse=/home/mx/.mxbin/hypr-mouse
+state_dir=${XDG_RUNTIME_DIR:-/tmp}/hypr-drag-left
+
+case "${1:-}" in
+  start)
+    if mkdir "$state_dir" 2>/dev/null; then
+      if ! "$mouse" "buttondown left"; then
+        rmdir "$state_dir" 2>/dev/null || true
+        exit 1
+      fi
+    fi
+    ;;
+  stop)
+    if [ -d "$state_dir" ]; then
+      rmdir "$state_dir" 2>/dev/null || true
+      "$mouse" "buttonup left"
+    fi
+    ;;
+  reset)
+    if [ -d "$state_dir" ]; then
+      rmdir "$state_dir" 2>/dev/null || true
+      "$mouse" "buttonup left"
+    fi
+    ;;
+  *)
+    exit 2
+    ;;
+esac

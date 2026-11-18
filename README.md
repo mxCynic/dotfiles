@@ -41,6 +41,7 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 | 路径 | 部署到 | 用途 |
 |---|---|---|
 | `hypr/` | `~/.config/hypr` | Hyprland 配置：`hyprland.lua` 主配置、`configs/` 下的 Lua 模块与 `plugins/` 插件配置 |
+| `hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp 键盘鼠标定位工具的提示网格与回调配置 |
 | `rofi/` | `~/.config/rofi` | Rofi 启动器主题与配置 |
 | `fuzzel/` | `~/.config/fuzzel` | Fuzzel 启动器配置与主题 |
 | `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`；`settings.example.toml` 首次复制到 `~/.local/state/noctalia/settings.toml` | Noctalia 静态配置、主题模板与本机状态初始化 |

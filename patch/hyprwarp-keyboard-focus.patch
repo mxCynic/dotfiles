@@ -1,0 +1,13 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -925,8 +925,9 @@
+                                          ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT);
+         zwlr_layer_surface_v1_set_exclusive_zone(screens[i].layer_surface, -1);
+-        zwlr_layer_surface_v1_set_keyboard_interactivity(screens[i].layer_surface, 
+-                                                         ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND);
++        zwlr_layer_surface_v1_set_keyboard_interactivity(
++            screens[i].layer_surface,
++            ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_EXCLUSIVE);
+         zwlr_layer_surface_v1_add_listener(screens[i].layer_surface, &layer_surface_listener, &screens[i]);
+ 
+         wl_surface_commit(screens[i].wl_surface);
