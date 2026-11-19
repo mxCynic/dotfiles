@@ -101,6 +101,17 @@ Jujutsu records conflicts inside commits instead of halting the operation. This 
 - **`.gitignore` + `.jjignore`.** `jj` reads `.gitignore` but also supports `.jjignore` for jj-only patterns. Co-located repos still honor both.
 - **Co-located repos.** If `.git/` exists alongside `.jj/`, the working copy is shared. Don't run `git` mutations (commit, reset, checkout) while jj is tracking — snapshot/import mismatches will appear. Prefer `jj git import/export` around any necessary git-side mutation.
 
+## Hunk diff review
+
+Hunk is an optional human-facing review TUI that auto-detects Jujutsu and accepts jj revsets. Use it when the user asks for Hunk, already has a Hunk window open, or wants a guided visual review. Keep `jj` as the source of truth for reading, editing, conflict resolution, and validation.
+
+- Do not launch interactive `hunk diff`, `hunk show`, or `hunk patch` from an agent. The user opens and owns the TUI; the agent inspects or steers that live window through `hunk session`.
+- Start with `hunk session list --json`, then use `hunk session review --repo . --json`. This exposes files and hunks without pulling the entire patch into context; request `--include-patch` or inspect selected revisions with `jj diff` only when the content is actually needed.
+- Use `jj diff`, `jj show`, and direct file reads for code analysis. Use Hunk navigation, comments, and highlights to explain findings in the user's visible review.
+- Hunk is not a replacement for `jj resolve`, tests, formatters, or whitespace validation. Its notes are session-local and do not mutate the jj change.
+
+For launch examples, live-session commands, review-note handoff, Hunk skill loading, and emerging community workflows, read [references/hunk-review.md](references/hunk-review.md).
+
 ## Command reference (use as defaults)
 
 | intent | command |
