@@ -1,34 +1,43 @@
 ---
 name: system-security-health
-description: Diagnose recent Linux desktop/system health, security-relevant warnings, crashes, and user-session bugs by running `mxbin/log-health` and interpreting its report. Use when the user asks to check system security, inspect recent bugs/errors/crashes, review logs, investigate instability, or produce a report with likely causes and possible fixes.
+description: Diagnose recent Linux desktop/system health, security-relevant warnings, crashes, and user-session bugs with the local `log-health` collector. Use when the user asks to check system security, inspect recent bugs/errors/crashes, review logs, investigate instability, or produce a report with likely causes and possible fixes.
 ---
 
 # System Security Health
 
 ## Overview
 
-Use this skill to produce an evidence-based report from the local `mxbin/log-health` collector. Focus on recent bugs, security-relevant signals, likely causes, and practical next steps.
+Use this skill to produce an evidence-based report from the local `log-health` collector. Focus on recent bugs, security-relevant signals, likely causes, and practical next steps.
 
 ## Workflow
 
-1. Run the collector from the dotfiles repo:
+1. Locate the collector without assuming the current directory:
 
    ```sh
-   mxbin/log-health
+   if command -v log-health >/dev/null 2>&1; then
+     log_health=log-health
+   elif [ -x "$HOME/.dotfiles/mxbin/log-health" ]; then
+     log_health="$HOME/.dotfiles/mxbin/log-health"
+   else
+     printf 'log-health collector not found\n' >&2
+     exit 1
+   fi
+
+   "$log_health"
    ```
 
    If the user gives a time window, pass it as the first argument, for example:
 
    ```sh
-   mxbin/log-health "24 hours ago"
-   mxbin/log-health "14 days ago"
+   "$log_health" "24 hours ago"
+   "$log_health" "14 days ago"
    ```
 
 2. Capture the generated report path from the command output, usually `Wrote /tmp/log-health-YYYYMMDD-HHMMSS.md`.
 3. Read the generated markdown report. Prefer targeted reads/searches over pasting the whole file into context if it is large.
 4. If the report says system-level follow-up needs privileged commands, do not run `sudo` unless the user explicitly asks and approval is available. Mention that kernel, hardware, disk, thermal, GPU reset, and OOM evidence may be incomplete without those commands.
 5. Correlate recurring errors across sections before drawing conclusions. Treat repeated crashes, coredumps, portal failures, audio/Bluetooth timeouts, Hyprland warnings, and application-specific failures as stronger evidence than isolated one-off messages.
-6. Produce a concise report in Chinese unless the user requested another language.
+6. Produce a concise report in the user's language.
 
 ## Analysis Guidance
 
@@ -49,7 +58,7 @@ Avoid overstating causality. Say "可能原因" when inferring from logs, and se
 
 ## Report Format
 
-Use this structure:
+Use this as a default structure when the user has no format preference:
 
 ```markdown
 **检查范围**

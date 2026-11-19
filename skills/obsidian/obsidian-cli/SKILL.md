@@ -9,7 +9,14 @@ Use the `obsidian` CLI to interact with a running Obsidian instance. Requires Ob
 
 ## Command reference
 
-Run `obsidian help` to see all available commands. This is always up to date. Full docs: https://help.obsidian.md/cli
+Run `obsidian help` before relying on remembered flags. The installed CLI help is authoritative for that version. Full docs: https://help.obsidian.md/cli
+
+## Safety and scope
+
+- Prefer read commands for inspection. Before `create`, `append`, `property:set`, plugin reloads, or developer commands, confirm that the user asked for that state change and identify the target vault/file.
+- Use `file=<name>` only when the wikilink-style lookup is unambiguous; use `path=<vault-relative-path>` for exact targeting.
+- `obsidian eval`, debugger, CDP, and plugin-development commands run with the app's privileges. Use them only for an explicitly requested development/debugging task.
+- Do not infer a vault from the most recently focused window when multiple vaults could be involved; pass `vault=<name>`.
 
 ## Syntax
 
@@ -90,6 +97,8 @@ Run JavaScript in the app context:
 ```bash
 obsidian eval code="app.vault.getFiles().length"
 ```
+
+Use `eval` only when no native command or DOM/CSS inspection covers the task. Never use it to bypass requested review or confirmation.
 
 Inspect CSS values:
 

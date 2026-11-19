@@ -22,7 +22,8 @@ it on.
 2. Run the helper on it:
 
    ```bash
-   python3 scripts/ocr_image.py <image>
+   ocr="${CODEX_HOME:-$HOME/.codex}/skills/image-ocr/scripts/ocr_image.py"
+   python3 "$ocr" <image>
    ```
 
    It binarizes the image first, so light-on-dark (dark mode) and light text on
@@ -35,7 +36,8 @@ it on.
    `--tsv` (word boxes with coordinates), `--crop x0,y0,x1,y1`,
    `--keep-bin <path>` (inspect what tesseract actually saw), `--delta`,
    `--window`, `--adaptive-window`, `--scale`.
-   If Pillow or numpy is missing, run it through `uv run --with pillow --with numpy scripts/ocr_image.py <image>`.
+   If Pillow or numpy is missing, run it through
+   `uv run --with pillow --with numpy "$ocr" <image>`.
 
 3. Read the draft against context and fix OCR errors. Common CJK confusions to
    watch for: 己/已/巳, 未/末, 士/土, 日/曰, 干/于/千, 人/入, 全/金, 征/彷,
@@ -47,7 +49,8 @@ it on.
    `--tsv` boxes:
 
    ```bash
-   python3 scripts/ocr_image.py <image> --crop 585,470,860,552 --psm 7
+   ocr="${CODEX_HOME:-$HOME/.codex}/skills/image-ocr/scripts/ocr_image.py"
+   python3 "$ocr" <image> --crop 585,470,860,552 --psm 7
    ```
 
    `--psm 7` reads one text line, `--psm 10` one character. Changing `--psm` or

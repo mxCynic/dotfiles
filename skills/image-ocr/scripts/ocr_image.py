@@ -29,12 +29,13 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NoReturn
 
 import numpy as np
 from PIL import Image
 
 
-def fail(msg: str) -> "NoReturn":  # type: ignore[name-defined]
+def fail(msg: str) -> NoReturn:
     sys.exit(f"ocr_image: {msg}")
 
 
@@ -172,13 +173,13 @@ def run_tesseract(bin_img: Image.Image, lang: str, psm: int, tsv: bool) -> str:
 
 
 def score_tsv(tsv: str) -> tuple[float, int]:
-    """Total word confidence, used to pick the best binarization."""
+    """Mean word confidence; recognized-word count is used only as a tie-breaker."""
     confs = []
     for row in tsv.splitlines()[1:]:
         f = row.split("\t")
         if len(f) >= 12 and f[0] == "5" and f[11].strip() and f[10] not in ("", "-1"):
             confs.append(float(f[10]))
-    return (sum(confs) / 100 if confs else 0.0), len(confs)
+    return (statistics.mean(confs) if confs else 0.0), len(confs)
 
 
 def words_as_table(tsv: str, scale: int, dx: int, dy: int) -> str:
@@ -259,7 +260,7 @@ def main() -> None:
         scale = resolve_scale(args.scale, im.width)
         gray = prepare(im, scale)
 
-        best: tuple[str, Image.Image, str, float] | None = None
+        best: tuple[str, Image.Image, str, float, int] | None = None
         for name, mask in candidate_masks(
             gray, args.mode, args.delta, band_window * scale, adaptive_window * scale
         ):
@@ -268,11 +269,11 @@ def main() -> None:
             score, words = score_tsv(tsv)
             if args.verbose:
                 print(f"# {path.name}: {name} score={score:.1f} words={words} ink={mask.mean():.3f}", file=sys.stderr)
-            if best is None or score > best[3]:
-                best = (name, bin_img, tsv, score)
+            if best is None or score > best[3] or (score == best[3] and words > best[4]):
+                best = (name, bin_img, tsv, score, words)
 
         assert best is not None
-        name, bin_img, tsv, score = best
+        name, bin_img, tsv, score, _ = best
         if args.verbose and len(args.images) > 1:
             print(f"# {path.name}: using {name} (score {score:.1f})", file=sys.stderr)
 

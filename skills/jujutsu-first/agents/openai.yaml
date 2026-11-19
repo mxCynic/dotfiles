@@ -1,7 +1,7 @@
 interface:
   display_name: "Jujutsu First"
-  short_description: "Start and tidy Jujutsu work safely"
-  default_prompt: "Use $jujutsu-first to start coding tasks with `jj new`, tidy local stacks, and use `jj` by default."
+  short_description: "Use jj safely across repositories"
+  default_prompt: "Use $jujutsu-first to adopt jj when appropriate, keep revisions focused, and review changes with Hunk when I ask."
 
 policy:
   allow_implicit_invocation: true

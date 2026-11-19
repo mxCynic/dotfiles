@@ -8,7 +8,8 @@ that carries the meaning — are lost. Recover them from word boxes.
 1. Get boxes and confidence:
 
    ```bash
-   python3 scripts/ocr_image.py <image> --tsv
+   ocr="${CODEX_HOME:-$HOME/.codex}/skills/image-ocr/scripts/ocr_image.py"
+   python3 "$ocr" <image> --tsv
    ```
 
 2. Cluster by geometry. Sort words by `top`; words whose vertical ranges overlap
@@ -27,8 +28,9 @@ that carries the meaning — are lost. Recover them from word boxes.
    get wrong:
 
    ```bash
-   python3 scripts/ocr_image.py <image> --crop <x0>,<y0>,<x1>,<y1> --psm 7
-   python3 scripts/ocr_image.py <image> --crop <x0>,<y0>,<x1>,<y1> --mode band --psm 6
+   ocr="${CODEX_HOME:-$HOME/.codex}/skills/image-ocr/scripts/ocr_image.py"
+   python3 "$ocr" <image> --crop <x0>,<y0>,<x1>,<y1> --psm 7
+   python3 "$ocr" <image> --crop <x0>,<y0>,<x1>,<y1> --mode band --psm 6
    ```
 
    When a crop is still ambiguous, widen it slightly so the neighbors provide

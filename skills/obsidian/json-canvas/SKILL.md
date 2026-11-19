@@ -27,7 +27,7 @@ A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canv
 2. Generate unique 16-character hex IDs for each node (e.g., `"6f0ad84f44ce9c17"`)
 3. Add nodes with required fields: `id`, `type`, `x`, `y`, `width`, `height`
 4. Add edges referencing valid node IDs via `fromNode` and `toNode`
-5. **Validate**: Parse the JSON to confirm it is valid. Verify all `fromNode`/`toNode` values exist in the nodes array
+5. **Validate**: Run the bundled validator to check parsing, IDs, required fields, and edge references
 
 ### 2. Add a Node to an Existing Canvas
 
@@ -36,7 +36,7 @@ A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canv
 3. Choose position (`x`, `y`) that avoids overlapping existing nodes (leave 50-100px spacing)
 4. Append the new node object to the `nodes` array
 5. Optionally add edges connecting the new node to existing nodes
-6. **Validate**: Confirm all IDs are unique and all edge references resolve to existing nodes
+6. **Validate**: Re-run the bundled validator after the edit
 
 ### 3. Connect Two Nodes
 
@@ -46,7 +46,7 @@ A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canv
 4. Optionally set `fromSide`/`toSide` (top, right, bottom, left) for anchor points
 5. Optionally set `label` for descriptive text on the edge
 6. Append the edge to the `edges` array
-7. **Validate**: Confirm both `fromNode` and `toNode` reference existing node IDs
+7. **Validate**: Re-run the bundled validator after adding the edge
 
 ### 4. Edit an Existing Canvas
 
@@ -54,7 +54,7 @@ A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canv
 2. Locate the target node or edge by `id`
 3. Modify the desired attributes (text, position, color, etc.)
 4. Write the updated JSON back to the file
-5. **Validate**: Re-check all ID uniqueness and edge reference integrity after editing
+5. **Validate**: Re-run the bundled validator after editing
 
 ## Nodes
 
@@ -219,20 +219,16 @@ Generate 16-character lowercase hexadecimal strings (64-bit random value):
 | File preview | 300-500 | 200-400 |
 | Link preview | 250-400 | 100-200 |
 
-## Validation Checklist
+## Validation
 
-After creating or editing a canvas file, verify:
+Run the deterministic validator from any working directory:
 
-1. All `id` values are unique across both nodes and edges
-2. Every `fromNode` and `toNode` references an existing node ID
-3. Required fields are present for each node type (`text` for text nodes, `file` for file nodes, `url` for link nodes)
-4. `type` is one of: `text`, `file`, `link`, `group`
-5. `fromSide`/`toSide` values are one of: `top`, `right`, `bottom`, `left`
-6. `fromEnd`/`toEnd` values are one of: `none`, `arrow`
-7. Color presets are `"1"` through `"6"` or valid hex (e.g., `"#FF0000"`)
-8. JSON is valid and parseable
+```bash
+canvas_validator="${CODEX_HOME:-$HOME/.codex}/skills/json-canvas/scripts/validate_canvas.py"
+python3 "$canvas_validator" path/to/file.canvas
+```
 
-If validation fails, check for duplicate IDs, dangling edge references, or malformed JSON strings (especially unescaped newlines in text content).
+It checks JSON parsing, node/edge IDs, required fields, node and edge enums, colors, numeric geometry, and dangling edge references. After it passes, inspect the result visually for semantic issues the schema cannot know: overlapping nodes, misleading labels, order, and whether every connection is meaningful.
 
 ## Complete Examples
 
@@ -242,3 +238,4 @@ See [references/EXAMPLES.md](references/EXAMPLES.md) for full canvas examples in
 
 - [JSON Canvas Spec 1.0](https://jsoncanvas.org/spec/1.0/)
 - [JSON Canvas GitHub](https://github.com/obsidianmd/jsoncanvas)
+- [Validator](scripts/validate_canvas.py)

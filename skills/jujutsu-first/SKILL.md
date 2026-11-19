@@ -1,11 +1,17 @@
 ---
 name: jujutsu-first
-description: "Use for any work in a Jujutsu-managed repository (`.jj/` present or `jj root` succeeds) — status, log, diff, new/describe/squash/split/rebase, repository tidying, bookmark work, conflicts, recovery, and syncing with Git remotes. Default to `jj` over `git`; fall back to `git` only when `jj` cannot do the job. Workflow requires checking `jj log` before each new coding task, using `jj describe` when the current commit is empty and `jj new` when it already has work, and keeping strict bookmark control (never auto-push). Also covers Conventional Commits-style `type(scope): summary` messages with directory scopes, this dotfiles repo's commit convention, and common jj pitfalls (immutable, abandoned, divergent)."
+description: "Use for version-control work when the user wants Jujutsu or Hunk, including adopting jj in an existing Git repository, and for any task in a jj-managed repository. Covers status, revisions, conflicts, recovery, bookmarks, repository tidying, commit messages, and Hunk diff review. Prefer jj over git in jj-managed repos; never push without an explicit instruction."
 ---
 
 # Jujutsu First
 
 Default VCS interface for any repo where `.jj/` exists or `jj root` succeeds. Prefer `jj` over `git`; use `git` only when `jj` cannot do it.
+
+## Adopting jj in an existing Git repository
+
+When the user explicitly wants an existing Git checkout managed with jj, run `jj git init` from the repository root. Colocation is the default; use `--no-colocate` only when the user wants Git commands hidden from the workspace. Initialization is additive, but it changes repository metadata, so inspect `git status` first and never discard the user's working tree.
+
+After initialization, run `jj status` and `jj log` before selecting revisions or creating a child. Treat Git worktree, sparse-checkout, submodule, and LFS setups carefully; if jj reports an unsupported layout, stop and report it rather than forcing conversion.
 
 ## Mandatory pre-edit checkpoint
 
@@ -139,46 +145,9 @@ For launch examples, live-session commands, review-note handoff, Hunk skill load
 | track remote bookmark | `jj bookmark track <name>@<remote>` |
 | push (explicit only) | `jj git push -b <bookmark>` |
 
-## Config recommendations (`~/.config/jj/config.toml`)
-
-These match the user's current setup and are worth preserving/extending:
-
-```toml
-[user]
-name = "…"
-email = "…"
-
-[ui]
-default-command = "log"         # bare `jj` shows log
-bookmark-list-sort-keys = ["committer-date-"]
-diff-editor = ":builtin"
-pager = "less -FR"
-
-[fsmonitor]
-backend = "watchman"
-watchman.register-snapshot-trigger = true
-
-[revset-aliases]
-# Revisions that are mine and still mutable — the daily working set.
-'mine()' = 'mutable() & author.email(exact:"<my-email>")'
-# Ready-to-push: mutable + has a local bookmark that's ahead of its remote.
-'ready()' = 'bookmarks() & mutable() & ~remote_bookmarks()'
-
-[aliases]
-l     = ["log", "-r", "::@ | @::"]
-tug   = ["bookmark", "move", "--from", "closest_bookmark(@-)", "--to", "@-"]
-# `tug` moves the nearest bookmark to @- — handy after stacking commits.
-
-[template-aliases]
-# Shorter log lines; tune to taste.
-'format_short_change_id(id)' = 'id.shortest(8)'
-
-[git]
-# Don't auto-push; we always push explicitly.
-push-bookmark-prefix = ""
-```
-
-Only suggest config changes the user asked for; don't rewrite their `config.toml` unprompted.
+For this dotfiles repository's jj config conventions, read
+[references/dotfiles-conventions.md](references/dotfiles-conventions.md) only when
+editing this repository or preparing its config. Never rewrite user config unprompted.
 
 ## Git fallbacks
 
@@ -226,25 +195,9 @@ Type guide:
 - `chore`: maintenance that does not fit the other types.
 - `revert`: revert a previous change; include the reverted commit in the body when possible.
 
-## Dotfiles commit convention (`~/.dotfiles`)
-
-In this repository, write commit messages (and `jj describe` bodies) as `type(scope): summary`.
-
-- Scope is the top-level config directory: `hypr`, `nvim`, `zsh`, `zed`, `kitty`, `yazi`, `rofi`, `mpv`, `starship`, `ashell`, `mxbin`, `jj`, `latex`, `skills`, etc.
-- Hyprland-related changes → `hypr`, even when they touch supporting scripts that only exist for the Hyprland config.
-- Neovim-related changes → `nvim`.
-- Skill instruction changes → `docs(skills): ...`.
-- Pure reorganization of existing files without behavior changes → `refactor(scope): ...`.
-- Summary is short English, describes *what* changed, not *why*.
-- One type and one scope per commit. Split unrelated directory groups into separate commits; don't combine under a generic message.
-- Avoid `update`, `wip`, `fix`, or `changes` as the whole message.
-
-Examples:
-
-- `refactor(hypr): migrate Hyprland config to Lua modules`
-- `fix(nvim): improve LSP server detection and restart commands`
-- `feat(zsh): add atuin history keybindings`
-- `docs(skills): rewrite jujutsu-first workflow guidance`
+For commit conventions specific to this dotfiles repository, read
+[references/dotfiles-conventions.md](references/dotfiles-conventions.md) before
+creating or rewriting a revision whose scope matters.
 
 ## Minimal translation guide
 

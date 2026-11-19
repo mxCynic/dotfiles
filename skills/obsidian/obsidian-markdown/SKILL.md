@@ -14,9 +14,9 @@ Create and edit valid Obsidian Flavored Markdown. Obsidian extends CommonMark an
 3. **Link related notes** using wikilinks (`[[Note]]`) for internal vault connections, or standard Markdown links for external URLs.
 4. **Embed content** from other notes, images, or PDFs using the `![[embed]]` syntax. See [EMBEDS.md](references/EMBEDS.md) for all embed types.
 5. **Add callouts** for highlighted information using `> [!type]` syntax. See [CALLOUTS.md](references/CALLOUTS.md) for all callout types.
-6. **Verify** the note renders correctly in Obsidian's reading view.
+6. **Verify** the Obsidian-specific syntax and link targets. When Obsidian is available, also check the reading view; otherwise state that visual rendering was not checked.
 
-> When choosing between wikilinks and Markdown links: use `[[wikilinks]]` for notes within the vault (Obsidian tracks renames automatically) and `[text](url)` for external URLs only.
+> Follow the vault's existing link convention. `[[wikilinks]]` are a good default for internal notes because Obsidian can update them on rename; use standard Markdown links for external URLs or when a path-stable link is explicitly preferred.
 
 ## Internal Links (Wikilinks)
 
@@ -151,41 +151,6 @@ Text with a footnote[^1].
 
 Inline footnote.^[This is inline.]
 ```
-
-## Complete Example
-
-````markdown
----
-title: Project Alpha
-date: 2024-01-15
-tags:
-  - project
-  - active
-status: in-progress
----
-
-# Project Alpha
-
-This project aims to [[improve workflow]] using modern techniques.
-
-> [!important] Key Deadline
-> The first milestone is due on ==January 30th==.
-
-## Tasks
-
-- [x] Initial planning
-- [ ] Development phase
-  - [ ] Backend implementation
-  - [ ] Frontend design
-
-## Notes
-
-The algorithm uses $O(n \log n)$ sorting. See [[Algorithm Notes#Sorting]] for details.
-
-![[Architecture Diagram.png|600]]
-
-Reviewed in [[Meeting Notes 2024-01-10#Decisions]].
-````
 
 ## References
 
