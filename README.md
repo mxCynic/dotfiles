@@ -41,7 +41,7 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 | 路径 | 部署到 | 用途 |
 |---|---|---|
 | `hypr/` | `~/.config/hypr` | Hyprland 配置：`hyprland.lua` 主配置、`configs/` 下的 Lua 模块与 `plugins/` 插件配置 |
-| `hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp 键盘鼠标定位工具的提示网格与回调配置 |
+| `misc/hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp 键盘鼠标定位工具的提示网格与回调配置 |
 | `rofi/` | `~/.config/rofi` | Rofi 启动器主题与配置 |
 | `fuzzel/` | `~/.config/fuzzel` | Fuzzel 启动器配置与主题 |
 | `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`；`settings.example.toml` 首次复制到 `~/.local/state/noctalia/settings.toml` | Noctalia 静态配置、主题模板与本机状态初始化 |
@@ -87,14 +87,14 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 |---|---|---|
 | `mxbin/` | `~/.mxbin` | 自用脚本与工具（deploy.py、rime-clipboard-learn.py 等） |
 | `systemd/` | `~/.config/systemd/user` | systemd 用户单元（见下文「systemd 用户单元」） |
-| `patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | 程序补丁：启动参数与 `.desktop` 覆盖（见下） |
+| `misc/patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | 程序补丁：启动参数与 `.desktop` 覆盖（见下） |
 | `skills/` | 由 `mxbin/deploy-skills` 安装 | Codex 技能包（jujutsu-first、obsidian、system-security-health、image-ocr） |
 | `jj/` | `~/.config/jj/config.toml` | Jujutsu 版本控制配置 |
 | `latex/` | `~/.latexmkrc` | LaTeX 编译设置（latexmk） |
 
-### `patch/` —— 程序补丁
+### `misc/patch/` —— 程序补丁
 
-`patch/` 存放对第三方程序的小型覆盖，而不是它们的完整配置树：
+`misc/patch/` 存放对第三方程序的小型覆盖，而不是它们的完整配置树：
 
 - `qq-flags.conf` 为 Linux QQ 追加命令行参数。注意：该文件只被 Arch AUR
   `linuxqq` 包的启动包装脚本读取（`/usr/bin/linuxqq`，即 PKGBUILD 中的

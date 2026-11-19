@@ -32,7 +32,7 @@ def deploy_dotfiles():
     DOTFILE_DIR = op.expanduser("~/.dotfiles")
     MAPPING = {
         "hypr": op.expanduser("~/.config/hypr"),
-        "hyprwarp": op.expanduser("~/.config/hyprwarp"),
+        "misc/hyprwarp": op.expanduser("~/.config/hyprwarp"),
         "flameshot": op.expanduser("~/.config/flameshot"),
         "fuzzel": op.expanduser("~/.config/fuzzel"),
         "nvim": op.expanduser("~/.config/nvim"),
@@ -53,9 +53,9 @@ def deploy_dotfiles():
         "cava": op.expanduser("~/.config/cava"),
         "noctalia/config.toml": op.expanduser("~/.config/noctalia/config.toml"),
         "noctalia/templates": op.expanduser("~/.config/noctalia/templates"),
-        "patch/qq-flags.conf": op.expanduser("~/.config/qq-flags.conf"),
+        "misc/patch/qq-flags.conf": op.expanduser("~/.config/qq-flags.conf"),
         "systemd/user": op.expanduser("~/.config/systemd/user"),
-        "patch/applications": op.expanduser("~/.local/share/applications"),
+        "misc/patch/applications": op.expanduser("~/.local/share/applications"),
     }
 
     for src_name, tgt_path in MAPPING.items():
@@ -68,7 +68,7 @@ def deploy_dotfiles():
         # 处理文件类型配置
         if op.isfile(src_path):
             os.makedirs(op.dirname(tgt_path), exist_ok=True)
-            if op.exists(tgt_path):
+            if op.lexists(tgt_path):
                 if op.islink(tgt_path):
                     current_src = os.readlink(tgt_path)
                     if current_src == src_path:
@@ -92,7 +92,7 @@ def deploy_dotfiles():
 
                     os.makedirs(op.dirname(tgt_file), exist_ok=True)
 
-                    if op.exists(tgt_file):
+                    if op.lexists(tgt_file):
                         if op.islink(tgt_file):
                             current_target = os.readlink(tgt_file)
                             if current_target == src_file:

@@ -49,6 +49,7 @@ symlinked, while runtime state is copied only once.
 | Path | Deployed to | Purpose |
 |---|---|---|
 | `hypr/` | `~/.config/hypr` | Hyprland config: `hyprland.lua`, Lua modules in `configs/`, and plugin configs in `plugins/` |
+| `misc/hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp pointer-selection grid and callback config |
 | `rofi/` | `~/.config/rofi` | Rofi launcher themes and config |
 | `fuzzel/` | `~/.config/fuzzel` | Fuzzel launcher config and theme |
 | `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`; `settings.example.toml` is copied to `~/.local/state/noctalia/settings.toml` on first deployment | Noctalia static config, theme templates, and local-state initialization |
@@ -95,14 +96,14 @@ This repo contributes the clipboard-learning script and its timer — see
 |---|---|---|
 | `mxbin/` | `~/.mxbin` | Personal scripts and tools (deploy.py, rime-clipboard-learn.py, …) |
 | `systemd/` | `~/.config/systemd/user` | systemd user units (see “systemd user units” below) |
-| `patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | Program patches: launch flags and `.desktop` overrides (see below) |
+| `misc/patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | Program patches: launch flags and `.desktop` overrides (see below) |
 | `skills/` | installed via `mxbin/deploy-skills` | Codex/agent skill packages (jujutsu-first, obsidian, system-security-health, image-ocr) |
 | `jj/` | `~/.config/jj/config.toml` | Jujutsu version-control config |
 | `latex/` | `~/.latexmkrc` | LaTeX build settings (latexmk) |
 
-### `patch/` — program patches
+### `misc/patch/` — program patches
 
-`patch/` collects small overrides that tweak how third-party programs run,
+`misc/patch/` collects small overrides that tweak how third-party programs run,
 instead of holding their full config trees:
 
 - `qq-flags.conf` adds command-line flags to Linux QQ. Note: this file is only
