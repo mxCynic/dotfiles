@@ -51,7 +51,6 @@ local float_windows_by_title = {
   "图片查看器",
   "视频播放器",
   "^.*的聊天记录$",
-  "SPlayer - 桌面歌词",
   "Strata",
   "媒体查看器",
   "设置",
@@ -65,11 +64,11 @@ hl.window_rule({ match = { float = true }, border_size = 2 })                -- 
 hl.window_rule({ match = { float = true, focus = false }, border_size = 0 }) -- 未聚焦浮窗无边框
 hl.window_rule({ match = { tag = "opacity" }, opacity = "0.8" })             -- Set opacity for tag `opacity`
 
+hl.window_rule({ match = { class = "top.imsyy.splayer_next" }, workspace = "10", no_initial_focus = true })
 hl.window_rule({ match = { class = "splayer" }, workspace = "10", no_initial_focus = true })
 hl.window_rule({ match = { class = "clash-verge" }, workspace = "9", no_initial_focus = true })
 -- hl.window_rule({ match = { class = "cs2", focus = true }, immediate = true, confine_pointer = true })
 
-hl.window_rule({ match = { title = "SPlayer - 桌面歌词" }, float = true, no_blur = true })
 hl.window_rule({ match = { title = "反恐精英：全球攻势" }, fullscreen = true, persistent_size = true })
 hl.window_rule({ match = { title = "flameshot" }, float = true, no_blur = true })
 hl.window_rule({ match = { title = "Noctalia 设置" }, float = true })
