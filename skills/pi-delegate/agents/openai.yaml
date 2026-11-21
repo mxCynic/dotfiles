@@ -1,0 +1,3 @@
+interface:
+  display_name: "Pi Delegate"
+  short_description: "Delegate bounded subtasks to the local pi CLI"
