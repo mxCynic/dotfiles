@@ -75,6 +75,32 @@ other action in the main task. If pi reports an authentication, model, timeout, 
 connectivity error, do not retry indefinitely or expose credentials. Report the
 failure and continue locally when practical.
 
+## Fallback When Pi Is Unavailable
+
+Never make `pi` availability a single point of failure. Use this fallback ladder:
+
+1. For a missing binary, invalid authentication, unavailable model, or unsupported
+   capability, switch immediately to the main Codex session. Do not retry a known
+   credential failure.
+2. For a timeout or transient connection failure, make at most one bounded retry.
+   If it still fails, continue locally.
+3. Continue the subtask with Codex's own read, search, edit, and test tools. Keep
+   the same file scope, authorization limits, and validation requirements that
+   would have applied to pi.
+4. If pi stopped after writing files, inspect the partial diff before continuing.
+   Do not automatically discard pi's changes. Finish them if they are correct, or
+   isolate and explain incorrect changes; revert only with proper authorization.
+5. For work that specifically needs an independent reviewer or a second
+   implementation, use another already-authorized local agent harness when one is
+   available. Otherwise complete the work in the main session and explicitly note
+   that the result lacks independent cross-checking. Never install or invoke an
+   alternative service silently.
+
+State the fallback outcome briefly in the final response, for example: "pi 不可用，
+已由主会话完成并验证" or "pi 部分修改后失败，已检查并补全其改动". A fallback is
+successful only when the requested outcome and its normal verification are
+complete, not merely when the failure has been reported.
+
 ## Review The Result
 
 Treat pi output as evidence to inspect, not as a completed handoff. Verify important

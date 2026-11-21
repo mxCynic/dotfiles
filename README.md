@@ -13,7 +13,7 @@
 - **文本编辑**：Neovim（LazyVim）、Zed
 - **终端与 Shell**：Kitty、Zsh、Starship
 - **媒体播放**：mpv
-- **输入法**：fcitx5 + Rime
+- **输入法**：Fcitx5 + 水杉输入法
 - **版本控制**：Jujutsu
 - **其他工具**：Yazi（文件管理器）、Flameshot（截图）、Cava（音频可视化）
 
@@ -67,11 +67,10 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 |---|---|---|
 | `mpv/` | `~/.config/mpv` | mpv 播放器配置 |
 
-### 输入法（fcitx5 + Rime）
+### 输入法（Fcitx5 + 水杉）
 
-没有专属配置目录：Rime 基础配置来自系统（`/usr/share/rime-data`），用户数据
-放在 `~/.local/share/fcitx5/rime`。本仓库贡献的是剪贴板学习脚本及其 timer，
-见下文 [Rime 输入法](#rime-输入法)。
+没有专属配置目录。Fcitx5 由 Hyprland 的 autostart 启动，水杉的词库、主题和
+用户设置由水杉自己的首次配置和设置程序管理。
 
 ### 其他工具
 
@@ -85,7 +84,7 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 
 | 路径 | 部署到 | 用途 |
 |---|---|---|
-| `mxbin/` | `~/.mxbin` | 自用脚本与工具（deploy.py、rime-clipboard-learn.py 等） |
+| `mxbin/` | `~/.mxbin` | 自用脚本与工具（deploy.py 等） |
 | `systemd/` | `~/.config/systemd/user` | systemd 用户单元（见下文「systemd 用户单元」） |
 | `misc/patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | 程序补丁：启动参数与 `.desktop` 覆盖（见下） |
 | `skills/` | 由 `mxbin/deploy-skills` 安装 | Codex 技能包（jujutsu-first、obsidian、system-security-health、image-ocr） |
@@ -116,7 +115,6 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 
 - `deploy.py` —— 符号链接部署脚本（见上文）
 - `deploy-skills` —— 安装 `skills/` 技能包
-- `rime-clipboard-learn.py` —— 把高频复制词提升到 Rime 用户词典（见下文）
 - `screenShot.sh`、`flameshot-gui`、`flameshot-full`、`clipimg`、`clipboard.sh` ——
   截图与剪贴板辅助
 - `pdf2png` —— 把 PDF 每页渲染成 PNG（默认 300 DPI，输出到原目录）
@@ -131,41 +129,14 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 
 | 单元 | 类型 | 作用 |
 |---|---|---|
-| `rime-clipboard-learn.timer` | timer | 开机 15 分钟后运行一次，之后每 30 分钟一次；`Persistent=true` 保证错过的触发会在下次开机补跑 |
-| `rime-clipboard-learn.service` | oneshot | 只 `--scan` 扫描 cliphist 历史，把高频复制词记入待导入文件；导入在登录时完成（见下文「Rime 输入法」） |
 | `wallpaper-link-sync.path` | path | 监听 Noctalia 状态文件（`~/.local/state/noctalia/settings.toml`、`wallpaper_shuffle.json`）的变化 |
 | `wallpaper-link-sync.service` | oneshot | 状态变化时运行 `noctalia-wallpaper-sync`，把 Hyprland 的 `wallpaper.link` 指向 Noctalia 当前壁纸 |
 
 启用方式：
 
 ```bash
-systemctl --user enable --now rime-clipboard-learn.timer
 systemctl --user enable --now wallpaper-link-sync.path
 ```
-
-## Rime 输入法
-
-基础配置位于系统目录（`/usr/share/rime-data`，默认朙月拼音），用户数据在
-`~/.local/share/fcitx5/rime`。Rime 会从你的输入中学习（用户词典），但对“复制”
-的内容一无所知。两种让它更聪明的方式：
-
-1. **手动固定短语** —— 创建 `~/.local/share/fcitx5/rime/custom_phrase.txt`，
-   每行格式为 `文字<Tab>编码<Tab>权重`（权重可省略，越大越靠前），然后重新部署
-   （输入法托盘菜单“重新部署”，或 `fcitx5-remote -r`）。
-2. **剪贴板学习** —— `rime-clipboard-learn.py` 扫描 cliphist 历史、统计高频词，
-   以提升权重的方式导入 `luna_pinyin.userdb`。启用方式：
-
-   ```bash
-   uv run mxbin/deploy.py          # 部署 mxbin/ 与 systemd/user/ 的符号链接
-   systemctl --user daemon-reload
-   systemctl --user enable --now rime-clipboard-learn.timer
-   ```
-
-   timer 每 30 分钟只做扫描；导入由登录时的 Hyprland autostart 在 fcitx5
-   启动前执行一次。不要在会话中途导入——停掉 fcitx5 会切断所有客户端的
-   XIM 连接，它们下次创建输入上下文时会在 libX11 的 `XCreateIC` 里崩溃
-   （Steam 的 `steamwebhelper`、微信都属于这种情况）。可用脚本头部注释中的
-   环境变量调节行为（`RIME_LEARN_THRESHOLD`、`RIME_LEARN_STATE_DIR` 等）。
 
 ## 配置细节
 

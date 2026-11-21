@@ -18,7 +18,7 @@ and everything else is just normal application config:
 - **Text editing**: Neovim (LazyVim), Zed
 - **Terminal & shell**: Kitty, Zsh, Starship
 - **Media**: mpv
-- **Input method**: fcitx5 + Rime
+- **Input method**: Fcitx5 + Metasequoia IME
 - **Version control**: Jujutsu
 - **Other tools**: Yazi (file manager), Flameshot (screenshot), Cava (audio
   visualizer)
@@ -75,12 +75,11 @@ symlinked, while runtime state is copied only once.
 |---|---|---|
 | `mpv/` | `~/.config/mpv` | mpv media player config |
 
-### Input method (fcitx5 + Rime)
+### Input method (Fcitx5 + Metasequoia)
 
-No dedicated config directory here: the Rime base config comes from the system
-(`/usr/share/rime-data`) and user data lives in `~/.local/share/fcitx5/rime`.
-This repo contributes the clipboard-learning script and its timer — see
-[Rime input method](#rime-input-method) below.
+No dedicated config directory here. Fcitx5 is started from the Hyprland
+autostart, while Metasequoia manages its dictionaries, themes, and user settings
+through its own first-run setup and settings application.
 
 ### Other tools
 
@@ -94,7 +93,7 @@ This repo contributes the clipboard-learning script and its timer — see
 
 | Path | Deployed to | Purpose |
 |---|---|---|
-| `mxbin/` | `~/.mxbin` | Personal scripts and tools (deploy.py, rime-clipboard-learn.py, …) |
+| `mxbin/` | `~/.mxbin` | Personal scripts and tools (deploy.py, …) |
 | `systemd/` | `~/.config/systemd/user` | systemd user units (see “systemd user units” below) |
 | `misc/patch/` | `~/.config/qq-flags.conf` + `~/.local/share/applications` | Program patches: launch flags and `.desktop` overrides (see below) |
 | `skills/` | installed via `mxbin/deploy-skills` | Codex/agent skill packages (jujutsu-first, obsidian, system-security-health, image-ocr) |
@@ -129,8 +128,6 @@ Highlights; the full inventory lives in `mxbin/`:
 
 - `deploy.py` — symlink deployment script (see above)
 - `deploy-skills` — installs the `skills/` packages
-- `rime-clipboard-learn.py` — boosts frequently copied words in the Rime user
-  dictionary (see below)
 - `screenShot.sh`, `flameshot-gui`, `flameshot-full`, `clipimg`, `clipboard.sh` —
   screenshot and clipboard helpers
 - `pdf2png` — renders every PDF page to PNG (300 DPI, next to the source file)
@@ -145,46 +142,14 @@ Units under `systemd/user/` are symlinked to `~/.config/systemd/user` by
 
 | Unit | Type | Purpose |
 |---|---|---|
-| `rime-clipboard-learn.timer` | timer | Runs 15 minutes after boot, then every 30 minutes; `Persistent=true` catches up on missed triggers |
-| `rime-clipboard-learn.service` | oneshot | Runs `--scan` over cliphist history only, recording frequent words as a pending import; the import itself happens at login (see “Rime input method” below) |
 | `wallpaper-link-sync.path` | path | Watches Noctalia state files (`~/.local/state/noctalia/settings.toml`, `wallpaper_shuffle.json`) for changes |
 | `wallpaper-link-sync.service` | oneshot | Runs `noctalia-wallpaper-sync` on change to point Hyprland’s `wallpaper.link` at Noctalia’s current wallpaper |
 
 Enable them with:
 
 ```bash
-systemctl --user enable --now rime-clipboard-learn.timer
 systemctl --user enable --now wallpaper-link-sync.path
 ```
-
-## Rime input method
-
-The base config lives in the system directory (`/usr/share/rime-data`, default
-朙月拼音) and the user data in `~/.local/share/fcitx5/rime`. Rime already
-learns from what you type (user dictionary), but it knows nothing about what
-you copy. Two ways to make it smarter:
-
-1. **Manual pinned phrases** — create
-   `~/.local/share/fcitx5/rime/custom_phrase.txt` with lines
-   `文字<Tab>编码<Tab>权重` (weight optional, larger ranks first), then redeploy
-   (input method tray menu "重新部署", or `fcitx5-remote -r`).
-2. **Clipboard learning** — `rime-clipboard-learn.py` scans cliphist history,
-   counts frequent words, and imports them into `luna_pinyin.userdb` with a
-   boosted weight. Enable it with:
-
-   ```bash
-   uv run mxbin/deploy.py          # symlinks mxbin/ and systemd/user/
-   systemctl --user daemon-reload
-   systemctl --user enable --now rime-clipboard-learn.timer
-   ```
-
-   The timer only scans every 30 minutes; on login the Hyprland autostart
-   applies any pending words before fcitx5 starts, so imports never interrupt
-   typing.  Never schedule `--import` while fcitx5 is running: restarting the
-   XIM server mid-session makes connected XIM clients (Steam's
-   `steamwebhelper`, WeChat) segfault inside libX11's `XCreateIC`.  Tune
-   behavior via env vars documented in the script header
-   (`RIME_LEARN_THRESHOLD`, `RIME_LEARN_STATE_DIR`, ...).
 
 ## Configuration details
 
