@@ -2,8 +2,11 @@
 --   touchpad   : 内置触控板开关(SUPER + X)
 --                enabled(bool) 由 device.lua 读取做启动设备配置
 --                toggle()      由 binds.lua 绑定
+--   layout     : Hyprland 默认/滚动布局切换(SUPER + G)
+--                SHIFT + H/L 按布局交换当前列或窗口
 --   pin_nofocus: 悬浮窗固定并禁止自动聚焦(SUPER + A),主要用于浮动歌词不抢聚焦
 --   focus      : 焦点在悬浮/平铺窗口间切换(SUPER + TAB,不含 pin_nofocus 浮层)
+--                左右窗口切换(SUPER + H/L)在 dwindle 中按窗口循环,在 scrolling 中按方向聚焦
 --   workspace  : 空工作区/上一工作区切换(SUPER + Z)
 --
 -- 每个函数都写成 `(function() ... end)()`:私有辅助函数、常量与捕获的状态都收在闭包
@@ -13,6 +16,7 @@ local functions = {
   touchpad = {
     enabled = true, -- 默认开启
   },
+  layout = {},
   pin_nofocus = {},
   focus = {},
   workspace = {},
@@ -44,6 +48,56 @@ functions.touchpad.toggle = (function()
       timeout = 1500,
       icon = "ok",
     })
+  end
+end)()
+
+-- MOD+G:仅在当前 workspace 的 Hyprland 默认 dwindle 与 scrolling 布局之间切换。
+functions.layout.toggle_scrolling = (function()
+  local DEFAULT_LAYOUT = "dwindle"
+  local SCROLLING_LAYOUT = "scrolling"
+
+  return function()
+    local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not workspace then
+      return
+    end
+
+    local target = workspace.tiled_layout == SCROLLING_LAYOUT and DEFAULT_LAYOUT or SCROLLING_LAYOUT
+    local workspace_matcher = tostring(workspace.name)
+    if not workspace.special and not workspace_matcher:match("^%d+$") then
+      workspace_matcher = "name:" .. workspace_matcher
+    end
+
+    hl.workspace_rule({ workspace = workspace_matcher, layout = target })
+  end
+end)()
+
+-- MOD+SHIFT+H/L:scrolling 保持列交换,dwindle 按方向交换窗口。
+functions.layout.swap_direction = (function()
+  return function(direction)
+    local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not workspace then
+      return
+    end
+
+    if workspace.tiled_layout == "scrolling" then
+      local message = direction == "left" and "swapcol l" or "swapcol r"
+      hl.dispatch(hl.dsp.layout(message))
+    elseif workspace.tiled_layout == "dwindle" then
+      hl.dispatch(hl.dsp.window.swap({ direction = direction }))
+    end
+  end
+end)()
+
+functions.layout.swap_left = (function()
+  return function()
+    functions.layout.swap_direction("left")
+  end
+end)()
+
+functions.layout.swap_right = (function()
+  return function()
+    functions.layout.swap_direction("right")
   end
 end)()
 
@@ -80,6 +134,39 @@ functions.pin_nofocus.toggle = (function()
         hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = marked_window }))
       end
     end
+  end
+end)()
+
+-- MOD+H/L:dwindle 中按窗口循环,避免复杂分屏树下方向聚焦找不到目标;
+-- scrolling 中继续按左右方向聚焦。
+functions.focus.window = (function()
+  local function is_dwindle()
+    local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+    return workspace and workspace.tiled_layout == "dwindle"
+  end
+
+  return function(direction)
+    if is_dwindle() then
+      hl.dispatch(hl.dsp.window.cycle_next({
+        tiled = true,
+        next = direction == "right",
+      }))
+      return
+    end
+
+    hl.dispatch(hl.dsp.focus({ direction = direction }))
+  end
+end)()
+
+functions.focus.left = (function()
+  return function()
+    functions.focus.window("left")
+  end
+end)()
+
+functions.focus.right = (function()
+  return function()
+    functions.focus.window("right")
   end
 end)()
 

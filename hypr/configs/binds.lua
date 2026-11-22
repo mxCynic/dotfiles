@@ -43,14 +43,14 @@ bind(mainMod .. "F", hl.dsp.window.float({ action = "toggle" }), { description =
 -- hl.bind(mainMod .. "J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-bind(mainMod .. "H", hl.dsp.focus({ direction = "left" }), { description = "聚焦左侧窗口" })
-bind(mainMod .. "L", hl.dsp.focus({ direction = "right" }), { description = "聚焦右侧窗口" })
+bind(mainMod .. "H", functions.focus.left, { description = "切换到左侧或上一个窗口" })
+bind(mainMod .. "L", functions.focus.right, { description = "切换到右侧或下一个窗口" })
 bind(mainMod .. "J", hl.dsp.focus({ workspace = "+1" }), { description = "切换到下一工作区" })
 bind(mainMod .. "K", hl.dsp.focus({ workspace = "-1" }), { description = "切换到上一工作区" })
 bind(mainMod .. "ALT + J", hl.dsp.exec_cmd(mxbin .. "hypr-swap-workspace +1"), { description = "当前工作区与下一工作区对调" })
 bind(mainMod .. "ALT + K", hl.dsp.exec_cmd(mxbin .. "hypr-swap-workspace -1"), { description = "当前工作区与上一工作区对调" })
-bind(mainMod .. "SHIFT + H", hl.dsp.layout("swapcol l"), { description = "当前列左移" })
-bind(mainMod .. "SHIFT + L", hl.dsp.layout("swapcol r"), { description = "当前列右移" })
+bind(mainMod .. "SHIFT + H", functions.layout.swap_left, { description = "当前列或窗口左移" })
+bind(mainMod .. "SHIFT + L", functions.layout.swap_right, { description = "当前列或窗口右移" })
 bind(mainMod .. "SHIFT + J", hl.dsp.window.move({ workspace = "+1" }), { description = "当前窗口移至下一工作区" })
 bind(mainMod .. "SHIFT + K", hl.dsp.window.move({ workspace = "-1" }), { description = "当前窗口移至上一工作区" })
 bind("ALT + TAB", hl.dsp.focus({ workspace = "e+1" }), { description = "切换到下一个非空工作区" })
@@ -110,6 +110,7 @@ bind("PRINT", hl.dsp.exec_cmd("omasnap" .. " --capture-fullscreen"), { descripti
 
 bind(mainMod .. "O", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle", layout_aware = true }), { description = "切换真全屏" })
 bind(mainMod .. "SHIFT + O", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "切换伪全屏" })
+bind(mainMod .. "G", functions.layout.toggle_scrolling, { description = "切换 Dwindle/Scrolling 布局" })
 bind(mainMod .. "S", hl.dsp.window.tag({ tag = "opacity" }), { description = "切换窗口透明标签" })
 bind(mainMod .. "A", functions.pin_nofocus.toggle, { description = "固定悬浮窗并禁止自动聚焦" })
 bind(mainMod .. "Z", functions.workspace.toggle_empty, { description = "切换空工作区或返回上一工作区" })
