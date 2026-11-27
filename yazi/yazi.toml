@@ -58,13 +58,7 @@ fi
 ''' },
 ]
 read = [{ run = 'sioyek %s', orphan = true }]
-leaf = [{ run = '''
-if [ -n "$KITTY_WINDOW_ID" ] && command -v kitten >/dev/null 2>&1 &&
-  kitten @ launch --self --type=tab --cwd=current --tab-title=leaf -- leaf %s; then
-  exit 0
-fi
-leaf %s
-''', block = true }]
+markview = [{ run = 'markview %s', orphan = true }]
 
 ely-doc = [{ run = 'ely-doc %s1', orphan = true }]
 ely-ppt = [{ run = 'ely-show %s1', orphan = true }]
@@ -73,7 +67,7 @@ ely-excel = [{ run = 'ely-table %s1', orphan = true }]
 [open]
 rules = [
   { url = "*.md", use = [
-    "leaf",
+    "markview",
   ] },
   { url = "*.doc", use = [
     "ely-doc",
