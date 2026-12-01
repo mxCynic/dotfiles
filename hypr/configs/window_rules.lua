@@ -32,8 +32,6 @@ hl.window_rule({
   float = true,
 })
 
-hl.window_rule({ match = { class = "kitty" }, tag = "opacity"})
-
 local float_windows_by_class = {
   "(Volume Control)",
   "All Files",

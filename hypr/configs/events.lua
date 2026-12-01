@@ -27,6 +27,14 @@ end
 --   end
 -- end)
 
+-- Kitty starts transparent, but Super+S can toggle the static tag without a
+-- window rule immediately adding it back.
+hl.on("window.open", function(window)
+  if window.class == "kitty" then
+    hl.dispatch(hl.dsp.window.tag({ window = window, tag = "+opacity" }))
+  end
+end)
+
 --hl.on("window.move_to_workspace", function(window, workspace)
 -- local text = window.title .. " moved to workspace " .. workspace.name
 --  hl.exec_cmd("notify-send " .. string.format("%q", text))
