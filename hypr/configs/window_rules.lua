@@ -32,6 +32,8 @@ hl.window_rule({
   float = true,
 })
 
+hl.window_rule({ match = { class = "kitty" }, tag = "opacity"})
+
 local float_windows_by_class = {
   "(Volume Control)",
   "All Files",
@@ -72,6 +74,7 @@ hl.window_rule({ match = { class = "clash-verge" }, workspace = "9", no_initial_
 hl.window_rule({ match = { title = "反恐精英：全球攻势" }, fullscreen = true, persistent_size = true })
 hl.window_rule({ match = { title = "flameshot" }, float = true, no_blur = true })
 hl.window_rule({ match = { title = "Noctalia 设置" }, float = true })
+
 
 hl.window_rule({
   match = { class = "flameshot" },
