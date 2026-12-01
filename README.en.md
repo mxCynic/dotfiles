@@ -52,7 +52,11 @@ symlinked, while runtime state is copied only once.
 | `misc/hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp pointer-selection grid and callback config |
 | `rofi/` | `~/.config/rofi` | Rofi launcher themes and config |
 | `fuzzel/` | `~/.config/fuzzel` | Fuzzel launcher config and theme |
-| `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`; `settings.example.toml` is copied to `~/.local/state/noctalia/settings.toml` on first deployment | Noctalia static config, theme templates, and local-state initialization |
+| `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`, `~/.local/share/dbus-1/services/org.freedesktop.Notifications.service`; `settings.example.toml` is copied to `~/.local/state/noctalia/settings.toml` on first deployment | Noctalia static config, notification bus activation, theme templates, and local-state initialization |
+
+`org.freedesktop.Notifications.service` is a per-user D-Bus activation override.
+If a notification arrives while Noctalia is restarting, D-Bus starts Noctalia
+instead of mako, swaync, or the KDE notification component taking the bus.
 
 ### Text editing
 

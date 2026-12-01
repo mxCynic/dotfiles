@@ -53,6 +53,9 @@ def deploy_dotfiles():
         "cava": op.expanduser("~/.config/cava"),
         "noctalia/config.toml": op.expanduser("~/.config/noctalia/config.toml"),
         "noctalia/templates": op.expanduser("~/.config/noctalia/templates"),
+        "noctalia/org.freedesktop.Notifications.service": op.expanduser(
+            "~/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
+        ),
         "misc/patch/qq-flags.conf": op.expanduser("~/.config/qq-flags.conf"),
         "systemd/user": op.expanduser("~/.config/systemd/user"),
         "misc/patch/applications": op.expanduser("~/.local/share/applications"),

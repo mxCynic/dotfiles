@@ -44,7 +44,11 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 | `misc/hyprwarp/` | `~/.config/hyprwarp` | Hyprwarp 键盘鼠标定位工具的提示网格与回调配置 |
 | `rofi/` | `~/.config/rofi` | Rofi 启动器主题与配置 |
 | `fuzzel/` | `~/.config/fuzzel` | Fuzzel 启动器配置与主题 |
-| `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`；`settings.example.toml` 首次复制到 `~/.local/state/noctalia/settings.toml` | Noctalia 静态配置、主题模板与本机状态初始化 |
+| `noctalia/` | `~/.config/noctalia/{config.toml,templates/}`、`~/.local/share/dbus-1/services/org.freedesktop.Notifications.service`；`settings.example.toml` 首次复制到 `~/.local/state/noctalia/settings.toml` | Noctalia 静态配置、通知总线激活、主题模板与本机状态初始化 |
+
+`org.freedesktop.Notifications.service` 是用户级 D-Bus 激活覆盖。Noctalia 重启期间
+如果收到通知，D-Bus 会直接拉起 Noctalia，而不是先启动 mako、swaync 或 KDE 的
+通知组件并让它们占住通知总线。
 
 ### 文本编辑
 

@@ -1,0 +1,5 @@
+[D-BUS Service]
+# The per-user activation file takes precedence over mako, swaync, and KDE,
+# so notifications relaunch Noctalia instead of another notification daemon.
+Name=org.freedesktop.Notifications
+Exec=/usr/bin/noctalia
