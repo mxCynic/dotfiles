@@ -15,7 +15,7 @@
 - **媒体播放**：mpv
 - **输入法**：Fcitx5 + 水杉输入法
 - **版本控制**：Jujutsu
-- **其他工具**：Yazi（文件管理器）、Flameshot（截图）、Cava（音频可视化）
+- **其他工具**：Yazi（文件管理器）、Omasnap（截图）、Cava（音频可视化）
 
 ## 安装
 
@@ -81,7 +81,7 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 | 路径 | 部署到 | 用途 |
 |---|---|---|
 | `yazi/` | `~/.config/yazi` | Yazi 文件管理器配置 |
-| `flameshot/` | `~/.config/flameshot` | Flameshot 截图工具设置 |
+| `flameshot/` | `~/.config/flameshot` | Flameshot 截图工具的旧配置（当前截图使用 Omasnap） |
 | `cava/` | `~/.config/cava` | Cava 音频可视化配置 |
 
 ### 仓库自动化与元配置
@@ -120,7 +120,7 @@ Noctalia 状态文件同样只会在不存在时初始化，不会覆盖已有�
 - `deploy.py` —— 符号链接部署脚本（见上文）
 - `deploy-skills` —— 安装 `skills/` 技能包
 - `screenShot.sh`、`flameshot-gui`、`flameshot-full`、`clipimg`、`clipboard.sh` ——
-  截图与剪贴板辅助
+  Flameshot 旧截图辅助脚本与剪贴板辅助
 - `pdf2png` —— 把 PDF 每页渲染成 PNG（默认 300 DPI，输出到原目录）
 - `chwp`、`noctalia-wallpaper-sync` —— 壁纸工具
 - `hyprsunsetctl`、`log-health` —— Hyprland 会话辅助与诊断

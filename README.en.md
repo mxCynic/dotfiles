@@ -20,7 +20,7 @@ and everything else is just normal application config:
 - **Media**: mpv
 - **Input method**: Fcitx5 + Metasequoia IME
 - **Version control**: Jujutsu
-- **Other tools**: Yazi (file manager), Flameshot (screenshot), Cava (audio
+- **Other tools**: Yazi (file manager), Omasnap (screenshot), Cava (audio
   visualizer)
 
 ## Installation
@@ -90,7 +90,7 @@ through its own first-run setup and settings application.
 | Path | Deployed to | Purpose |
 |---|---|---|
 | `yazi/` | `~/.config/yazi` | Yazi file manager config |
-| `flameshot/` | `~/.config/flameshot` | Flameshot screenshot tool settings |
+| `flameshot/` | `~/.config/flameshot` | Legacy Flameshot screenshot tool settings (Omasnap is the current screenshot tool) |
 | `cava/` | `~/.config/cava` | Cava audio visualizer config |
 
 ### Repository automation & meta
@@ -133,7 +133,7 @@ Highlights; the full inventory lives in `mxbin/`:
 - `deploy.py` — symlink deployment script (see above)
 - `deploy-skills` — installs the `skills/` packages
 - `screenShot.sh`, `flameshot-gui`, `flameshot-full`, `clipimg`, `clipboard.sh` —
-  screenshot and clipboard helpers
+  legacy Flameshot screenshot helpers and clipboard helpers
 - `pdf2png` — renders every PDF page to PNG (300 DPI, next to the source file)
 - `chwp`, `noctalia-wallpaper-sync` — wallpaper tooling
 - `hyprsunsetctl`, `log-health` — Hyprland session helpers and diagnostics
